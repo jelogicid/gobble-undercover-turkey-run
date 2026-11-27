@@ -1,12 +1,13 @@
 export const CMD_START_OR_RESTART = 'confirm';
+export const CMD_START_OVERTIME = 'overtime';
+export const CMD_PICK_PERK = 'perk';
 export const CMD_TOGGLE_PAUSE = 'pause';
 export const CMD_TOGGLE_MUTE = 'mute';
-export const CMD_THROW_DECOY = 'throw';
 export const CMD_POINTER_CLICK = 'click';
 
 /**
- * Tracks keyboard state (WASD/Arrows, Space/E box disguise, Shift dash, P/Esc, M)
- * and canvas-space mouse aiming / clicks.
+ * Tracks keyboard state (WASD/Arrows, Space/E box disguise, Shift dash, P/Esc, M, 1/2/3 choices)
+ * and canvas-space mouse aiming / clicks without double-firing UI clicks as decoy throws.
  */
 export function createControls(canvas, onCommand) {
   const heldKeys = new Set();
@@ -33,6 +34,14 @@ export function createControls(canvas, onCommand) {
 
     if (event.code === 'Enter') {
       onCommand(CMD_START_OR_RESTART);
+    } else if (event.code === 'Digit1') {
+      onCommand(CMD_PICK_PERK, 0);
+      onCommand(CMD_START_OR_RESTART);
+    } else if (event.code === 'Digit2') {
+      onCommand(CMD_PICK_PERK, 1);
+      onCommand(CMD_START_OVERTIME);
+    } else if (event.code === 'Digit3') {
+      onCommand(CMD_PICK_PERK, 2);
     } else if (event.code === 'KeyP' || event.code === 'Escape') {
       onCommand(CMD_TOGGLE_PAUSE);
     } else if (event.code === 'KeyM') {
@@ -64,7 +73,6 @@ export function createControls(canvas, onCommand) {
     pointer.pressed = true;
     if (event.button === 0) {
       onCommand(CMD_POINTER_CLICK, pt);
-      onCommand(CMD_THROW_DECOY, pt);
     }
   }
 

@@ -4,7 +4,15 @@
 [![rank](https://make.fun/badge/turkey-run-game-01/jelogicid/gobble-undercover-turkey-run/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 [![reward](https://make.fun/badge/turkey-run-game-01/jelogicid/gobble-undercover-turkey-run/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 
-**Gobble Undercover** is an original top-down 2D turkey stealth-heist game built offline in modular HTML5 Canvas + Web Audio API. Courier turkey Barnaby discovers his own name on the Thanksgiving Dinner Menu and must sneak across 3 escalating illustrated stages (*Autumn Barn Mailroom*, *Harvest Prep Pantry*, and *The Roasting Kitchen*) using his Parcel Box disguise, aimed Decoy Letters, and Feather Dash while evading raycasted farmer flashlights, cast-iron ovens, and gliding carving knives.
+**Gobble Undercover** is an original top-down 2D turkey stealth-heist game built 100% offline in modular HTML5 Canvas + Web Audio API across **5 escalating illustrated stages** (*Autumn Barn Mailroom*, *Harvest Prep Pantry*, *The Roasting Kitchen*, *The Banquet Dining Hall*, and *Midnight Escape Yard*) plus an **Overtime Endless Mode** with 3-choice Courier Perk drafts.
+
+### Highlights
+- **Parcel Box Disguise (`Space`/`E`)** + **Aimed Decoy Letters (`Left Click`)** + **Feather Dash (`Shift`)** with golden wind aura & afterimages
+- **Raycasted Vision Cones & Stage 5 Searchlights** occluded by crates, banquet tables, butcher-block counters, and hay bales
+- **Fair Suspicion Meter**, obstacle-avoiding farmer AI (`patrol` / `investigate` / `chase`), hitstop impact frames, and deterministic camera trauma
+- **Side Missions per Stage**: Rescue Caged Turkey Buddies (who sprint away and distract farmers!) + Sabotage Dinner Menus (*Tofu Swap*) & Gas/Power Shutoff Valves
+- **Procedural Web Audio Engine (`[M]`)**: Dynamic stealth/chase pizzicato bass groove, chase heartbeat, oven roars, gravy squelches, and tactile heist SFX
+- **Heist Rank (`S+` / `S` / `A` / `B`)**, Run Timer, Best Score & Best Escape Time (`localStorage`), and 3 Mission Contract Stamps
 
 ## Run it
 
@@ -14,6 +22,11 @@ node serve.ts
 # Build dossier output:
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
+
+## Design References & Attribution
+Written from scratch in vanilla ES modules. Game-feel, HUD hierarchy, and balancing checklists were informed by MIT-licensed design references:
+- [Whaocaii/ai-game-skills](https://github.com/Whaocaii/ai-game-skills) (MIT License) — game feel, screen-shake curves, and HUD readability patterns
+- [Betreazen/game-design-knowledge-skill](https://github.com/Betreazen/game-design-knowledge-skill) (MIT License) — MDA risk-reward loops and progression balance guidelines
 
 ---
 

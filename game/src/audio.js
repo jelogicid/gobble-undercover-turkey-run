@@ -1,6 +1,6 @@
 /**
  * Offline procedural Web Audio API sound effects engine.
- * Synthesizes tactile stealth, kitchen hazard, and courier cues with zero audio files.
+ * Synthesizes tactile stealth, rescue, sabotage, and hazard cues with zero audio files.
  */
 export function createSoundEngine() {
   let audioCtx = null;
@@ -115,12 +115,45 @@ export function createSoundEngine() {
       playSweep({ startFreq: 659, endFreq: 659, duration: 0.09, wave: 'triangle', volume: 0.12, delay: 0.08 });
       playSweep({ startFreq: 784, endFreq: 1046, duration: 0.2, wave: 'triangle', volume: 0.13, delay: 0.16 });
     },
+    playRescue() {
+      playSweep({ startFreq: 587, endFreq: 784, duration: 0.09, wave: 'triangle', volume: 0.11 });
+      playSweep({ startFreq: 784, endFreq: 1175, duration: 0.16, wave: 'triangle', volume: 0.12, delay: 0.08 });
+    },
+    playSabotage() {
+      playSweep({ startFreq: 320, endFreq: 180, duration: 0.11, wave: 'square', volume: 0.075 });
+      playNoiseBurst({ duration: 0.18, cutoff: 1200, volume: 0.075, delay: 0.04 });
+      playSweep({ startFreq: 640, endFreq: 880, duration: 0.1, wave: 'triangle', volume: 0.09, delay: 0.11 });
+    },
     playFarmerCurious() {
       playSweep({ startFreq: 350, endFreq: 490, duration: 0.13, wave: 'triangle', volume: 0.08 });
     },
     playFarmerSpotted() {
       playSweep({ startFreq: 440, endFreq: 620, duration: 0.14, wave: 'square', volume: 0.085 });
       playSweep({ startFreq: 620, endFreq: 580, duration: 0.12, wave: 'sawtooth', volume: 0.07, delay: 0.09 });
+    },
+    playChaseHeartbeat() {
+      playSweep({ startFreq: 92, endFreq: 58, duration: 0.09, wave: 'sine', volume: 0.075 });
+      playSweep({ startFreq: 80, endFreq: 52, duration: 0.1, wave: 'sine', volume: 0.055, delay: 0.12 });
+    },
+    playStealthStep(beatIndex, inChase) {
+      // Subtle sneaky pizzicato upright-bass groove that shifts tense during chase
+      const sneakyNotes = [110, 130.8, 146.8, 130.8, 98, 123.5, 130.8, 116.5];
+      const chaseNotes = [146.8, 164.8, 174.6, 164.8, 155.6, 174.6, 196.0, 164.8];
+      const freq = (inChase ? chaseNotes : sneakyNotes)[beatIndex % 8];
+      playSweep({
+        startFreq: freq,
+        endFreq: freq * 0.96,
+        duration: inChase ? 0.08 : 0.11,
+        wave: inChase ? 'sawtooth' : 'triangle',
+        volume: inChase ? 0.032 : 0.028,
+      });
+    },
+    playOvenRoar() {
+      playNoiseBurst({ duration: 0.22, cutoff: 420, volume: 0.055 });
+      playSweep({ startFreq: 130, endFreq: 85, duration: 0.2, wave: 'sawtooth', volume: 0.03 });
+    },
+    playGravySquelch() {
+      playSweep({ startFreq: 190, endFreq: 115, duration: 0.08, wave: 'sine', volume: 0.045 });
     },
     playDamage() {
       playSweep({ startFreq: 210, endFreq: 78, duration: 0.26, wave: 'sawtooth', volume: 0.13 });

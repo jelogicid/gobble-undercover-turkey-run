@@ -3,9 +3,12 @@ const SPRITE_MANIFEST = {
   parcelBox: './assets/parcel_box.png',
   farmer: './assets/farmer.png',
   oven: './assets/oven.png',
+  cagedTurkey: './assets/caged_turkey.png',
   bgBarn: './assets/bg_barn.jpg',
   bgPantry: './assets/bg_pantry.jpg',
   bgKitchen: './assets/bg_kitchen.jpg',
+  bgBanquet: './assets/bg_banquet.jpg',
+  bgYard: './assets/bg_yard.jpg',
 };
 
 /**

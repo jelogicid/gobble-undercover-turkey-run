@@ -1,4 +1,4 @@
-// Gobble Undercover — Turkey Courier Stealth Heist entry for turkey-run-game-01.
+// Gobble Undercover v2 — 5-Stage Turkey Courier Stealth Heist + Side Missions & Overtime Mode.
 // Packages the offline ES-module game under game/ and its 4 browser-rendered screenshots/
 // into /output (or MAKEFUN_OUTPUT_DIR) alongside the verified dossier.json.
 
