@@ -6,12 +6,14 @@ export const CMD_TOGGLE_MUTE = 'mute';
 export const CMD_POINTER_CLICK = 'click';
 
 /**
- * Tracks keyboard state (WASD/Arrows, Space/E box disguise, Shift dash, P/Esc, M, 1/2/3 choices)
- * and canvas-space mouse aiming / clicks without double-firing UI clicks as decoy throws.
+ * Responsive keyboard and mouse input controller:
+ * WASD/Arrows sneak, Space/E Parcel Box disguise, Shift Feather Dash,
+ * F / Right-Click Turkey Hop vault, Left-Click Decoy Letter throw, P/Esc pause, M mute.
  */
-export function createControls(canvas, onCommand) {
+export function createInputController(canvas, onCommand) {
   const heldKeys = new Set();
   const pointer = { x: canvas.width * 0.5, y: canvas.height * 0.5, inside: false, pressed: false };
+  let rightClickHop = false;
 
   function mapToCanvas(event) {
     const rect = canvas.getBoundingClientRect();
@@ -56,6 +58,7 @@ export function createControls(canvas, onCommand) {
   function handleBlur() {
     heldKeys.clear();
     pointer.pressed = false;
+    rightClickHop = false;
   }
 
   function handlePointerMove(event) {
@@ -73,11 +76,18 @@ export function createControls(canvas, onCommand) {
     pointer.pressed = true;
     if (event.button === 0) {
       onCommand(CMD_POINTER_CLICK, pt);
+    } else if (event.button === 2) {
+      rightClickHop = true;
     }
   }
 
-  function handlePointerUp() {
+  function handlePointerUp(event) {
     pointer.pressed = false;
+    if (event.button === 2) rightClickHop = false;
+  }
+
+  function handleContextMenu(event) {
+    event.preventDefault();
   }
 
   window.addEventListener('keydown', handleKeyDown);
@@ -85,6 +95,7 @@ export function createControls(canvas, onCommand) {
   window.addEventListener('blur', handleBlur);
   canvas.addEventListener('pointermove', handlePointerMove);
   canvas.addEventListener('pointerdown', handlePointerDown);
+  canvas.addEventListener('contextmenu', handleContextMenu);
   window.addEventListener('pointerup', handlePointerUp);
 
   return {
@@ -104,6 +115,9 @@ export function createControls(canvas, onCommand) {
     get wantsDash() {
       return heldKeys.has('ShiftLeft') || heldKeys.has('ShiftRight');
     },
+    get wantsHop() {
+      return heldKeys.has('KeyF') || rightClickHop;
+    },
     pointer,
     dispose() {
       window.removeEventListener('keydown', handleKeyDown);
@@ -111,6 +125,7 @@ export function createControls(canvas, onCommand) {
       window.removeEventListener('blur', handleBlur);
       canvas.removeEventListener('pointermove', handlePointerMove);
       canvas.removeEventListener('pointerdown', handlePointerDown);
+      canvas.removeEventListener('contextmenu', handleContextMenu);
       window.removeEventListener('pointerup', handlePointerUp);
     },
   };

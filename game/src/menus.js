@@ -1,27 +1,18 @@
-import {
-  CAMPAIGN_PAR_TIME_SEC,
-  CANVAS_H,
-  CANVAS_W,
-  MODE_OVERTIME,
-  STAGES,
-  UI_BUTTONS,
-} from './config.js';
-import { computeHeistRank } from './world.js';
+import { CAMPAIGN_PAR_TIME_SEC, CANVAS_H, CANVAS_W, MODE_OVERTIME, UI_BUTTONS } from './config.js';
+import { getTotalStages } from './stages.js';
+import { computeHeistRank } from './simulation.js';
+import { formatRunTime } from './hud.js';
 
 const INK = '#1C130E';
 
-export function formatRunTime(totalSeconds) {
-  const secs = Math.max(0, Math.floor(totalSeconds));
-  const mins = Math.floor(secs / 60);
-  const rem = secs % 60;
-  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-}
-
-export function drawTitleOverlay(ctx, bestScore, bestTime, sprites) {
-  // Subtle top & bottom framing gradients — center 60% stays 100% bright & unobstructed
+/**
+ * Full-bleed comic title poster, pause menu, 3-choice Overtime Perk draft modal,
+ * and high-contrast Victory / Caught end screen with instant restart.
+ */
+export function drawTitlePoster(ctx, bestScore, bestTime, sprites) {
   const topGrad = ctx.createLinearGradient(0, 0, 0, 178);
-  topGrad.addColorStop(0, 'rgba(15, 23, 42, 0.94)');
-  topGrad.addColorStop(0.72, 'rgba(15, 23, 42, 0.62)');
+  topGrad.addColorStop(0, 'rgba(15, 23, 42, 0.95)');
+  topGrad.addColorStop(0.72, 'rgba(15, 23, 42, 0.64)');
   topGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
   ctx.fillStyle = topGrad;
   ctx.fillRect(0, 0, CANVAS_W, 178);
@@ -35,25 +26,24 @@ export function drawTitleOverlay(ctx, bestScore, bestTime, sprites) {
 
   ctx.textAlign = 'center';
 
-  // Eyebrow badge pill
+  // Eyebrow pill
   ctx.fillStyle = '#0F172A';
   ctx.strokeStyle = '#F59E0B';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(CANVAS_W / 2 - 246, 10, 492, 28, 14);
+  ctx.roundRect(CANVAS_W / 2 - 270, 10, 540, 28, 14);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#FDE047';
   ctx.font = '900 13.5px system-ui, sans-serif';
-  ctx.fillText('GOBBLE EXPRESS · 5-STAGE TURKEY STEALTH HEIST', CANVAS_W / 2, 29);
+  ctx.fillText('5-STAGE FARMYARD-TO-KITCHEN TURKEY ESCAPE HEIST', CANVAS_W / 2, 29);
 
-  // Flanking Mascots around the Giant Poster Logo
-  if (sprites.turkey) ctx.drawImage(sprites.turkey, 142, 12, 114, 116);
-  if (sprites.parcelBox) ctx.drawImage(sprites.parcelBox, 1024, 16, 110, 108);
+  if (sprites.turkey) ctx.drawImage(sprites.turkey, 134, 10, 120, 120);
+  if (sprites.parcelBox) ctx.drawImage(sprites.parcelBox, 1024, 14, 114, 112);
 
   // Giant Sunset-Gold Comic Logo
-  ctx.font = '900 66px system-ui, sans-serif';
+  ctx.font = '900 68px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
   ctx.fillText('GOBBLE UNDERCOVER', CANVAS_W / 2 + 4, 108);
 
@@ -69,36 +59,36 @@ export function drawTitleOverlay(ctx, bestScore, bestTime, sprites) {
   ctx.fillStyle = titleGrad;
   ctx.fillText('GOBBLE UNDERCOVER', CANVAS_W / 2, 103);
 
-  // Crisp 1-line tagline sitting cleanly above playfield props
   ctx.font = '800 16px system-ui, sans-serif';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 4.5;
-  const tag = 'Hide in your Parcel Box · Toss Decoy Letters · Rescue Caged Buddies · Escape in the Van!';
+  const tag = 'Hide in Box · Hop Knives & Gravy · Toss Decoy Letters · Outrun Farmers · Escape in the Van!';
   ctx.strokeText(tag, CANVAS_W / 2, 134);
   ctx.fillStyle = '#FFFBEB';
   ctx.fillText(tag, CANVAS_W / 2, 134);
 
-  // Sleek Floating Bottom Command Dock
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  // Floating Bottom Command Dock
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.93)';
   ctx.strokeStyle = '#F59E0B';
   ctx.lineWidth = 2.8;
   ctx.beginPath();
-  ctx.roundRect(156, 558, 968, 140, 18);
+  ctx.roundRect(114, 558, 1052, 140, 18);
   ctx.fill();
   ctx.stroke();
 
   const chips = [
-    ['WASD / ARROWS', 'Sneak'],
+    ['WASD', 'Sneak'],
     ['SPACE / E', 'Parcel Box'],
-    ['LEFT CLICK', 'Decoy Letter'],
+    ['F / R-CLICK', 'Turkey Hop'],
+    ['L-CLICK', 'Decoy Letter'],
     ['SHIFT', 'Feather Dash'],
     ['P / M', 'Pause · SFX'],
   ];
-  let chipX = 180;
-  ctx.font = '800 12.5px system-ui, sans-serif';
+  let chipX = 136;
+  ctx.font = '800 12px system-ui, sans-serif';
   for (const [k, desc] of chips) {
-    const kw = ctx.measureText(k).width + 18;
-    const dw = ctx.measureText(desc).width + 16;
+    const kw = ctx.measureText(k).width + 16;
+    const dw = ctx.measureText(desc).width + 14;
     const total = kw + dw + 6;
 
     ctx.fillStyle = '#1E293B';
@@ -117,13 +107,13 @@ export function drawTitleOverlay(ctx, bestScore, bestTime, sprites) {
     ctx.textAlign = 'left';
     ctx.fillText(desc, chipX + kw + 4, 591);
 
-    chipX += total + 12;
+    chipX += total + 10;
   }
 
   const cBtn = UI_BUTTONS.startCampaign;
   ctx.fillStyle = '#DC2626';
   ctx.strokeStyle = '#FEF08A';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 3.2;
   ctx.beginPath();
   ctx.roundRect(cBtn.x, cBtn.y, cBtn.w, cBtn.h, 13);
   ctx.fill();
@@ -137,14 +127,14 @@ export function drawTitleOverlay(ctx, bestScore, bestTime, sprites) {
   const oBtn = UI_BUTTONS.startOvertime;
   ctx.fillStyle = '#1E293B';
   ctx.strokeStyle = '#38BDF8';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 3.2;
   ctx.beginPath();
   ctx.roundRect(oBtn.x, oBtn.y, oBtn.w, oBtn.h, 13);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#7DD3FC';
-  ctx.font = '900 18.5px system-ui, sans-serif';
+  ctx.font = '900 19px system-ui, sans-serif';
   ctx.fillText('OVERTIME ENDLESS [2]', oBtn.x + oBtn.w / 2, oBtn.y + 36);
 
   if (bestScore > 0 || bestTime > 0) {
@@ -192,7 +182,7 @@ export function drawPauseOverlay(ctx) {
   ctx.fillText('RESUME HEIST [P / CLICK]', CANVAS_W / 2, btn.y + 35);
 }
 
-export function drawPerkDraftOverlay(ctx, state) {
+export function drawPerkDraftModal(ctx, state) {
   ctx.fillStyle = 'rgba(10, 15, 28, 0.78)';
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
@@ -248,16 +238,14 @@ export function drawPerkDraftOverlay(ctx, state) {
   }
 }
 
-export function drawEndOverlay(ctx, state, bestScore, bestTime, sprites) {
-  // Subtle midnight tint — right 38% remains bright so Stage 5 Searchlights & Escape Van shine!
-  ctx.fillStyle = 'rgba(10, 15, 28, 0.36)';
+export function drawEndScreenSummary(ctx, state, bestScore, bestTime, sprites) {
+  ctx.fillStyle = 'rgba(10, 15, 28, 0.34)';
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-  // Left-anchored high-contrast Victory/Caught card (readable even at 250px thumbnail scale!)
-  const px = 64;
-  const py = 114;
-  const pw = 720;
-  const ph = 528;
+  const px = 56;
+  const py = 118;
+  const pw = 696;
+  const ph = 524;
   const centerX = px + pw / 2;
 
   ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
@@ -265,7 +253,7 @@ export function drawEndOverlay(ctx, state, bestScore, bestTime, sprites) {
   ctx.roundRect(px + 8, py + 8, pw, ph, 22);
   ctx.fill();
 
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.95)';
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
   ctx.strokeStyle = state.escaped ? '#14B8A6' : '#EF4444';
   ctx.lineWidth = 4.5;
   ctx.beginPath();
@@ -273,19 +261,18 @@ export function drawEndOverlay(ctx, state, bestScore, bestTime, sprites) {
   ctx.fill();
   ctx.stroke();
 
-  // Header ribbon
-  ctx.fillStyle = state.escaped ? 'rgba(13, 148, 136, 0.26)' : 'rgba(220, 38, 38, 0.26)';
+  ctx.fillStyle = state.escaped ? 'rgba(13, 148, 136, 0.28)' : 'rgba(220, 38, 38, 0.28)';
   ctx.beginPath();
   ctx.roundRect(px + 14, py + 14, pw - 28, 120, 14);
   ctx.fill();
 
   if (state.escaped && sprites.turkey) {
-    ctx.drawImage(sprites.turkey, px + 22, py + 22, 92, 94);
+    ctx.drawImage(sprites.turkey, px + 20, py + 22, 92, 94);
   } else if (!state.escaped && sprites.farmer) {
-    ctx.drawImage(sprites.farmer, px + 22, py + 20, 88, 98);
+    ctx.drawImage(sprites.farmer, px + 20, py + 20, 88, 98);
   }
   if (sprites.parcelBox) {
-    ctx.drawImage(sprites.parcelBox, px + pw - 110, py + 26, 88, 86);
+    ctx.drawImage(sprites.parcelBox, px + pw - 108, py + 26, 86, 84);
   }
 
   ctx.textAlign = 'center';
@@ -302,43 +289,42 @@ export function drawEndOverlay(ctx, state, bestScore, bestTime, sprites) {
   ctx.fillStyle = state.escaped ? '#2DD4BF' : '#F87171';
   ctx.strokeStyle = INK;
   ctx.lineWidth = 4.5;
-  ctx.font = '900 34px system-ui, sans-serif';
-  const headline = state.escaped ? 'SPECIAL DELIVERY: ESCAPED!' : 'BUSTED FOR DINNER!';
-  ctx.strokeText(headline, centerX, py + 102);
-  ctx.fillText(headline, centerX, py + 102);
+  ctx.font = '900 38px system-ui, sans-serif';
+  const headline = state.escaped ? 'ESCAPED!' : 'CAUGHT FOR DINNER!';
+  ctx.strokeText(headline, centerX, py + 104);
+  ctx.fillText(headline, centerX, py + 104);
 
-  // 4 Big High-Contrast Stat Tiles
   const rank = computeHeistRank(state);
   const rankCol = rank.startsWith('S') ? '#FACC15' : rank === 'A' ? '#2DD4BF' : '#CBD5E1';
+  const displayBest = Math.max(bestScore, Math.floor(state.score));
   const cards = [
     ['SCORE', String(Math.floor(state.score)), '#FFFBEB'],
-    ['BEST', String(bestScore), '#FBBF24'],
+    ['BEST', String(displayBest), '#FBBF24'],
     ['TIME', formatRunTime(state.elapsed), '#38BDF8'],
     ['RANK', rank, rankCol],
   ];
 
   cards.forEach(([label, value, color], idx) => {
-    const cx = px + 22 + idx * 172;
+    const cx = px + 20 + idx * 166;
     const cy = py + 154;
     ctx.fillStyle = '#1E293B';
     ctx.strokeStyle = idx === 3 ? rankCol : '#334155';
-    ctx.lineWidth = idx === 3 ? 3 : 2;
+    ctx.lineWidth = idx === 3 ? 3.2 : 2;
     ctx.beginPath();
-    ctx.roundRect(cx, cy, 160, 96, 12);
+    ctx.roundRect(cx, cy, 154, 96, 12);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#94A3B8';
-    ctx.font = '800 13px system-ui, sans-serif';
-    ctx.fillText(label, cx + 80, cy + 30);
+    ctx.font = '800 13.5px system-ui, sans-serif';
+    ctx.fillText(label, cx + 77, cy + 30);
 
     ctx.fillStyle = color;
     ctx.font = '900 36px system-ui, sans-serif';
-    ctx.fillText(value, cx + 80, cy + 76);
+    ctx.fillText(value, cx + 77, cy + 76);
   });
 
-  // 3 Bold Mission Contract Stamps (correct denominator in both Campaign & Overtime!)
-  const denom = state.gameMode === MODE_OVERTIME ? Math.max(1, state.waveNumber) : STAGES.length;
+  const denom = state.gameMode === MODE_OVERTIME ? Math.max(1, state.waveNumber) : getTotalStages();
   const contracts = [
     [
       state.alertsTriggered === 0 ? '★ GHOST (0 ALERTS)' : `☆ ALERTS: ${state.alertsTriggered}`,
@@ -349,19 +335,19 @@ export function drawEndOverlay(ctx, state, bestScore, bestTime, sprites) {
   ];
 
   contracts.forEach(([label, earned], idx) => {
-    const bx = px + 22 + idx * 230;
-    const by = py + 274;
+    const bx = px + 20 + idx * 222;
+    const by = py + 272;
     ctx.fillStyle = earned ? 'rgba(22, 163, 74, 0.28)' : '#1E293B';
     ctx.strokeStyle = earned ? '#4ADE80' : '#475569';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.roundRect(bx, by, 218, 46, 10);
+    ctx.roundRect(bx, by, 210, 46, 10);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = earned ? '#86EFAC' : '#CBD5E1';
     ctx.font = '900 15px system-ui, sans-serif';
-    ctx.fillText(label, bx + 109, by + 29);
+    ctx.fillText(label, bx + 105, by + 29);
   });
 
   ctx.fillStyle = '#E2E8F0';
@@ -370,15 +356,15 @@ export function drawEndOverlay(ctx, state, bestScore, bestTime, sprites) {
   ctx.fillText(
     state.escaped
       ? `Barnaby escaped in the Delivery Van! (Par ${formatRunTime(CAMPAIGN_PAR_TIME_SEC)})${bestNote}`
-      : 'Tip: Swap Menus to confuse Farmers & cut Valves to cool Ovens!',
+      : 'Tip: Press F to Hop over Knives & Gravy, or toss Decoy Letters!',
     centerX,
-    py + 366,
+    py + 362,
   );
 
   const btn = UI_BUTTONS.restart;
   ctx.fillStyle = state.escaped ? '#10B981' : '#DC2626';
   ctx.strokeStyle = '#FFFBEB';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 3.2;
   ctx.beginPath();
   ctx.roundRect(btn.x, btn.y, btn.w, btn.h, 13);
   ctx.fill();
