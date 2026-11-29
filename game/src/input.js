@@ -1,9 +1,11 @@
-export const CMD_START_OR_RESTART = 'confirm';
-export const CMD_START_OVERTIME = 'overtime';
-export const CMD_PICK_PERK = 'perk';
-export const CMD_TOGGLE_PAUSE = 'pause';
-export const CMD_TOGGLE_MUTE = 'mute';
-export const CMD_POINTER_CLICK = 'click';
+import {
+  CMD_PICK_PERK,
+  CMD_POINTER_CLICK,
+  CMD_START_OR_RESTART,
+  CMD_START_OVERTIME,
+  CMD_TOGGLE_MUTE,
+  CMD_TOGGLE_PAUSE,
+} from './config.js';
 
 /**
  * Responsive keyboard and mouse input controller:

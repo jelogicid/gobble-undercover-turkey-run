@@ -1,16 +1,9 @@
-import {
-  FIXED_DT,
-  MODE_CAMPAIGN,
-  MODE_OVERTIME,
-  SFX_CUES,
-  STORAGE_BEST_KEY,
-  STORAGE_BEST_TIME_KEY,
-  UI_BUTTONS,
-} from './config.js';
-import { makeSeededRng } from './random.js';
-import { createAudioEngine } from './audio.js';
-import { loadGameSprites } from './assets.js';
 import { createTurkeyEscapeSimulation } from './simulation.js';
+import { createArenaRenderer } from './renderer.js';
+import { createAudioEngine } from './audio.js';
+import { createInputController } from './input.js';
+import { loadGameSprites } from './assets.js';
+import { makeSeededRng } from './random.js';
 import {
   CMD_PICK_PERK,
   CMD_POINTER_CLICK,
@@ -18,15 +11,23 @@ import {
   CMD_START_OVERTIME,
   CMD_TOGGLE_MUTE,
   CMD_TOGGLE_PAUSE,
-  createInputController,
-} from './input.js';
-import { createArenaRenderer, VIEW_OVER, VIEW_PAUSED, VIEW_PERK, VIEW_PLAY, VIEW_TITLE } from './renderer.js';
-
-const MAX_FRAME_DELTA = 0.25;
+  FIXED_DT,
+  MODE_CAMPAIGN,
+  MODE_OVERTIME,
+  SFX_CUES,
+  STORAGE_BEST_KEY,
+  STORAGE_BEST_TIME_KEY,
+  UI_BUTTONS,
+  VIEW_OVER,
+  VIEW_PAUSED,
+  VIEW_PERK,
+  VIEW_PLAY,
+  VIEW_TITLE,
+} from './config.js';
 
 /**
  * Main entry point wiring the fixed-timestep turkey escape simulation,
- * keyboard/mouse controller, procedural audio engine, and Canvas2D renderer.
+ * keyboard/mouse controller, procedural Web Audio engine, and Canvas2D renderer.
  */
 export function startTurkeyEscapeGame() {
   const query = new URLSearchParams(window.location.search);
@@ -210,7 +211,7 @@ export function startTurkeyEscapeGame() {
   let accumulator = 0;
   sim.loadStage(0, 1);
 
-  // Clean runtime inspection handle for automated browser playtesting
+  // Runtime inspection hook for automated browser playtesting and capture
   window.__gobbleRuntime = {
     sim,
     renderer,
@@ -232,7 +233,7 @@ export function startTurkeyEscapeGame() {
   };
 
   function tick(now) {
-    const dt = Math.min(MAX_FRAME_DELTA, Math.max(0, (now - prevTimestamp) / 1000));
+    const dt = Math.min(0.25, Math.max(0, (now - prevTimestamp) / 1000));
     prevTimestamp = now;
 
     if (viewMode === VIEW_PLAY) {
